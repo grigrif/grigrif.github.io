@@ -1,15 +1,109 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>~ / Florentin Bosch</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <form action="aa.jpg" method="post"></form>
-    <button type="submit">aaaaaaa</button>
-    </form>
+  <div class="recueil perso">
+    <header class="entete">
+      <div class="marque">
+        <span class="maison">~ /</span>
+        <h1>Florentin Bosch</h1>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Qui suis-je</h2>
+        <p>Juste un mec normal dans une école normale.</p>
+      </section>
+
+      <section>
+        <h2>Intérêts</h2>
+        <ul>
+          <li>piano</li>
+          <li class="interet-pob">
+            <span>l'usage récréatif du pile ou booléen</span>
+            <span class="choix">
+              <button class="btn-texte btn-choix" type="button" data-choix="pile">pile</button>
+              <button class="btn-texte btn-choix" type="button" data-choix="booléen">booléen</button>
+            </span>
+          </li>
+          <li>dormir <span class="a-remplir">Zzzz</span></li>
+        </ul>
+        <div class="chat" id="chat" aria-live="polite" hidden></div>
+      </section>
+
+      <section>
+        <h2>Projets</h2>
+        <ul>
+          <li>
+            <img src="logo.webp" alt="">
+            <span><a href="interens/" data-local="../interens/index.html">Chansons interENS</a> : les chants</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="pied">Florentin Bosch · 2026</footer>
+  </div>
+
+  <script>
+    // Pile ou booléen, façon chat de jeu :
+    //   pile    → "[.] pile" puis 250 ms après "[@] Pile", et on peut rejouer
+    //   booléen → "[.] booléen" puis "[@] Bravo !" + le meme
+    const chat = document.getElementById("chat");
+    const boutons = document.querySelectorAll("[data-choix]");
+    let fini = false;
+
+    function ligne(auteur, texte, classe) {
+      const p = document.createElement("p");
+      p.className = "ligne " + classe;
+      const h = document.createElement("span");
+      h.className = "heure";
+      h.textContent = new Date().toLocaleTimeString("fr-FR");   // ex. 14:32:05
+      const a = document.createElement("span");
+      a.className = "auteur";
+      a.textContent = auteur;
+      p.append(h, " ", a, " " + texte);
+      chat.append(p);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    boutons.forEach(b => b.addEventListener("click", () => {
+      const choix = b.dataset.choix;
+      if (fini) { chat.innerHTML = ""; fini = false; }   // nouvelle partie après un Bravo
+      chat.hidden = false;
+      boutons.forEach(x => x.disabled = true);
+
+      ligne("[.]", choix, "moi");
+
+      setTimeout(() => {
+        if (choix === "pile") {
+          ligne("[@]", "Pile", "lui");
+        } else {
+          ligne("[@]", "Bravo !", "lui");
+          const img = document.createElement("img");
+          img.src = "booleen.jpg";
+          img.alt = "Bravo";
+          img.className = "meme";
+          img.onload = () => { chat.scrollTop = chat.scrollHeight; };
+          chat.append(img);
+          fini = true;
+        }
+        boutons.forEach(x => x.disabled = false);
+      }, 250);
+    }));
+  </script>
+  <script>
+    // En local (fichier ouvert par double-clic), on remplace les liens
+    // entre les deux sites par les chemins des dossiers sur le PC.
+    if (location.protocol === "file:") {
+      document.querySelectorAll("[data-local]").forEach(a => { a.href = a.dataset.local; });
+    }
+  </script>
 </body>
 </html>
